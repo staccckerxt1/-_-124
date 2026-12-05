@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЧАЭС: Физика Катастрофы — Проект Николая Дядина</title>
+<style>
+  /* ЦВЕТА В СОВЕТСКОМ СТИЛЕ */
+  :root {
+    --concrete-dark: #1e1e1e; /* Темный бетон */
+    --concrete-light: #2d2d2d;
+    --soviet-red: #d32f2f; /* Аварийный красный */
+    --warning-yellow: #fbc02d; /* Предупреждающий желтый */
+    --metal: #555555;
+    --text-main: #e0e0e0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Courier New', Courier, monospace; /* Шрифт как на старых документах */
+    background-color: var(--concrete-dark);
+    color: var(--text-main);
+    background-image: 
+      linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)),
+      repeating-linear-gradient(45deg, #1a1a1a 25%, transparent 25%, transparent 75%, #1a1a1a 75%, #1a1a1a), 
+      repeating-linear-gradient(45deg, #1a1a1a 25%, #1e1e1e 25%, #1e1e1e 75%, #1a1a1a 75%, #1a1a1a);
+    background-size: 100% 100%, 20px 20px, 20px 20px;
+    background-position: 0 0, 0 0, 10px 10px;
+  }
+
+  /* АНИМАЦИЯ АЭС ПРИ ВХОДЕ */
+  .hero-section {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle, #2a2a2a 0%, #111 100%);
+    border-bottom: 5px solid var(--soviet-red);
+  }
+
+  .hero-title {
+    font-family: Impact, Arial Black, sans-serif;
+    font-size: 3.5rem;
+    text-transform: uppercase;
+    color: var(--warning-yellow);
+    text-shadow: 4px 4px 0px #000, 0 0 20px var(--soviet-red);
+    text-align: center;
+    z-index: 10;
+    letter-spacing: 2px;
+  }
+
+  .hero-subtitle {
+    color: var(--soviet-red);
+    font-size: 1.2rem;
+    margin-top: 10px;
+    z-index: 10;
+    text-transform: uppercase;
+  }
+
+  /* Модель АЭС на CSS */
+  .chernobyl-model {
+    position: relative;
+    width: 300px;
+    height: 200px;
+    margin-top: 40px;
+    z-index: 5;
+  }
+
+  .building {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 80px;
+    background: #333;
+    border: 2px solid #555;
+    border-bottom: none;
+    box-shadow: inset 0 20px 30px rgba(0,0,0,0.8);
+  }
+
+  .chimney {
+    position: absolute;
+    bottom: 80px;
+    width: 30px;
+    height: 100px;
+    background: linear-gradient(to right, #222, #444, #222);
+    border: 1px solid #555;
+  }
+  
+  .chimney-1 { left: 50px; }
+  .chimney-2 { left: 130px; height: 120px; }
+  .chimney-3 { left: 210px; }
+
+  /* Анимированный пар */
+  .smoke {
+    position: absolute;
+    bottom: 180px;
+    left: 130px;
+    width: 30px;
+    height: 30px;
+    background: rgba(200, 200, 200, 0.4);
+    border-radius: 50%;
+    filter: blur(5px);
+    animation: rise 3s infinite ease-out;
+  }
+
+  @keyframes rise {
+    0% { transform: translateY(0) scale(1); opacity: 0.8; }
+    100% { transform: translateY(-150px) scale(5); opacity: 0; }
+  }
+
+  /* Мигающая красная лампа */
+  .warning-light {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 40px;
+    height: 40px;
+    background-color: var(--soviet-red);
+    border-radius: 50%;
+    box-shadow: 0 0 20px var(--soviet-red), inset 0 0 10px #fff;
+    animation: blink 1s infinite alternate;
+  }
+
+  @keyframes blink {
+    0% { opacity: 0.3; box-shadow: 0 0 10px var(--soviet-red); }
+    100% { opacity: 1; box-shadow: 0 0 40px var(--soviet-red), 0 0 60px var(--soviet-red); }
+  }
+
+  .scroll-down {
+    margin-top: 50px;
+    color: var(--warning-yellow);
+    text-transform: uppercase;
+    font-weight: bold;
+    animation: bounce 2s infinite;
+    z-index: 10;
+    cursor: pointer;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(10px); }
+  }
+
+  /* ПУЛЬТ УПРАВЛЕНИЯ (НАВИГАЦИЯ) */
+  nav {
+    background: #111;
+    padding: 15px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    border-botto
+
+
+m: 3px solid var(--metal);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.8);
+  }
+
+  /* Кнопки как на пульте */
+  .btn-panel {
+    background: linear-gradient(to bottom, #444, #222);
+    color: var(--warning-yellow);
+    text-decoration: none;
+    padding: 10px 20px;
+    border: 2px solid #555;
+    border-radius: 5px;
+    text-transform: uppercase;
+    font-weight: bold;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 0 #000, inset 0 1px 0 #777;
+    transition: all 0.1s;
+    cursor: pointer;
+  }
+
+  .btn-panel:hover {
+    background: #333;
+    color: #fff;
+  }
+
+  /* Эффект нажатия кнопки */
+  .btn-panel:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 #000, inset 0 2px 5px #000;
+  }
+
+  .btn-panel.danger {
+    color: var(--soviet-red);
+    border-color: var(--soviet-red);
+  }
+
+  /* КОНТЕНТ */
+  section {
+    max-width: 900px;
+    margin: 60px auto;
+    padding: 30px;
+    background: rgba(30, 30, 30, 0.9);
+    border: 1px solid #444;
+    border-left: 10px solid var(--soviet-red);
+    box-shadow: 10px 10px 0 rgba(0,0,0,0.5);
+  }
+
+  h2 {
+    font-family: Impact, sans-serif;
+    color: var(--warning-yellow);
+    font-size: 2rem;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+    border-bottom: 2px dashed #555;
+    padding-bottom: 10px;
+  }
+
+  p { margin-bottom: 15px; font-size: 1.1rem; line-height: 1.8; }
+
+  .doc-block {
+    background: #222;
+    border: 1px solid #444;
+    padding: 15px;
+    margin: 20px 0;
+    border-left: 5px solid var(--metal);
+  }
+
+  /* ТЕСТ (Интерактив) */
+  .test-btn {
+    background: #222;
+    color: #fff;
+    border: 1px solid #555;
+    padding: 10px 15px;
+    margin: 5px;
+    cursor: pointer;
+    text-transform: uppercase;
+    font-family: inherit;
+  }
+  .test-btn:hover { background: var(--metal); }
+  .test-answer { color: var(--warning-yellow); font-weight: bold; margin-top: 10px; }
+
+  footer {
+    text-align: center;
+    padding: 40px;
+    background: #111;
+    border-top: 3px solid var(--soviet-red);
+    color: #777;
+    font-size: 0.9rem;
+  }
+
+</style>
+</head>
+<body>
+
+<!-- ГЛАВНЫЙ ЭКРАН С АНИМАЦИЕЙ -->
+<header class="hero-section" id="home">
+  <div class="warning-light"></div>
+  <h1 class="hero-title">Чернобыль:
+Физика взрыва</h1>
+  <p class="hero-subtitle">Индивидуальный проект ученика 9А класса Н. Дядина</p>
+  
+  <!-- Модель АЭС -->
+  <div class="chernobyl-model">
+    <div class="smoke"></div>
+    <div class="smoke" style="animation-delay: 1.5s; left: 135px;"></div>
+    <div class="chimney chimney-1"></div>
+    <div class="chimney chimney-2"></div>
+    <div class="chimney chimney-3"></div>
+    <div class="building"></div>
+  </div>
+
+  <div class="scroll-down" onclick="document.getElementById('reaktor').scrollIntoView({behavior: 'smooth'})">
+    ▼ Опустить защиту ▼
+  </div>
+</header>
+
+<!-- НАВИГАЦИЯ (ПУЛЬТ) -->
+<nav>
+  <a href="#reaktor" class="btn-panel">Реактор</a>
+  <a href="#fizika" class="btn-panel">Физика</a>
+  <a href="#hronologiya" class="btn-panel">Хронология</a>
+  <a href="#test" class="btn-panel danger">ТЕСТ</a>
+</nav>
+
+<!-- РАЗДЕЛ 1 -->
+<section id="reaktor">
+  <h2>1. Реактор РБМК-1000</h2>
+  <p>В основе реактора лежит графитовая кладка высотой 7 метров и диаметром 11,8 метра. В ней проделаны вертикальные каналы с топливом (ТВЭЛами).</p>
+  <div class="doc-block">
+    <p><strong>Справка:</strong> Графит замедляет быстрые нейтроны. Вода в каналах охлаждает реактор и частично поглощает нейтроны.</p>
+  </div>
+</section>
+
+<!-- РАЗДЕЛ 2 -->
+<section id="fizika">
+  <h2>2. Физика катастрофы</h2>
+  <p><strong>Положительный паровой коэффициент:</strong> Если воды становится меньше (она превращается в пар), она перестаёт поглощать нейтроны. Нейтронов становится больше → реакция разгоняется → температура растёт → воды ещё меньше. Это положительная обратная связь.</p>
+  <p><strong>«Концевой эффект»:</strong> При вводе стержней защиты сверху графитовые вытеснители сначала вытесняют воду, а поглотитель ещё высоко. Это вызывает локальный скачок
+
+
+мощности.</p>
+</section>
+
+<!-- РАЗДЕЛ 3 -->
+<section id="hronologiya">
+  <h2>3. Хронология аварии</h2>
+  <div class="doc-block"><strong>01:23</strong> — начало эксперимента, закрытие СРК турбины.</div>
+  <div class="doc-block"><strong>01:23:40</strong> — нажата кнопка АЗ-5.</div>
+  <div class="doc-block" style="border-left-color: var(--soviet-red);"><strong>01:23:43</strong> — мощность резко растёт.</div>
+  <div class="doc-block" style="border-left-color: var(--soviet-red);"><strong>01:23:45</strong> — тепловой взрыв.</div>
+</section>
+
+<!-- РАЗДЕЛ 4: ТЕСТ -->
+<section id="test">
+  <h2>🔬 Проверь себя</h2>
+  <p>Система контроля знаний. Выберите правильный вариант:</p>
+  
+  <div style="margin-top: 20px;">
+    <p><strong>Вопрос 1:</strong> Что происходит с реакцией, если в РБМК-1000 вода превращается в пар?</p>
+    <button class="test-btn" onclick="checkAns(1, 'A')">А) Замедляется</button>
+    <button class="test-btn" onclick="checkAns(1, 'B')">Б) Разгоняется</button>
+    <button class="test-btn" onclick="checkAns(1, 'C')">В) Не меняется</button>
+    <p id="ans1" class="test-answer"></p>
+  </div>
+
+  <div style="margin-top: 20px;">
+    <p><strong>Вопрос 2:</strong> Почему кнопка АЗ-5 привела к взрыву?</p>
+    <button class="test-btn" onclick="checkAns(2, 'A')">А) Короткое замыкание</button>
+    <button class="test-btn" onclick="checkAns(2, 'B')">Б) Концевой эффект</button>
+    <button class="test-btn" onclick="checkAns(2, 'C')">В) Отказ насосов</button>
+    <p id="ans2" class="test-answer"></p>
+  </div>
+</section>
+
+<!-- ДЛЯ УЧИТЕЛЯ -->
+<section style="border-left-color: var(--warning-yellow); background: #2a2511;">
+  <h2 style="color: #fff;">📚 Методическая справка</h2>
+  <p style="color: #ddd;">Данный веб-ресурс разработан для использования на уроках физики в 9 классе. Содержит наглядную схему работы РБМК-1000, интерактивный тест и хронологию событий.</p>
+</section>
+
+<footer>
+  <p>© 2026, Николай Дядин. Школа №645, Санкт-Петербург.</p>
+  <p>Проект по физике «Физика Чернобыльской катастрофы»</p>
+</footer>
+
+<script>
+  // Логика для теста
+  function checkAns(q, ans) {
+    const res = document.getElementById('ans' + q);
+    if (q === 1) {
+      if (ans === 'B') {
+        res.innerText = '✅ ВЕРНО! Вода перестает поглощать нейтроны, реакция разгоняется.';
+        res.style.color = '#4caf50';
+      } else {
+        res.innerText = '❌ ОШИБКА. Подумай, что происходит, когда исчезает поглотитель.';
+        res.style.color = '#d32f2f';
+      }
+    }
+    if (q === 2) {
+      if (ans === 'B') {
+        res.innerText = '✅ ВЕРНО! Стержни вытеснили воду, графит вызвал скачок мощности.';
+        res.style.color = '#4caf50';
+      } else {
+        res.innerText = '❌ ОШИБКА. Вспомни про графитовые вытеснители.';
+        res.style.color = '#d32f2f';
+      }
+    }
+  }
+</script>
+
+</body>
+</html>
